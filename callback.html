@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-+X1etblxX26dKu3AxBg2nJl3eRnaoJ6zEd29fw1muao='; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Tesla authorization · AMB Smart Charging</title>
+</head>
+<body>
+  <main>
+    <h1>Tesla authorization</h1>
+    <p id="status" role="status">Checking the Tesla response.</p>
+    <noscript>JavaScript is required to read the Tesla response locally.</noscript>
+    <div id="handoff" hidden>
+      <label for="response">Authorization response</label><br>
+      <textarea id="response" readonly rows="4" cols="32" autocomplete="off" spellcheck="false"></textarea>
+    </div>
+  </main>
+  <script>
+(() => {
+  "use strict";
+  const query = new URLSearchParams(location.search);
+  history.replaceState(null, "", location.pathname);
+  const message = document.getElementById("status");
+  const response = document.getElementById("response");
+  const code = query.getAll("code");
+  const state = query.getAll("state");
+  if (query.has("error") || code.length !== 1 || state.length !== 1 || !code[0] || !state[0]) {
+    message.textContent = "Authorization was incomplete. Open the Tesla link from the setup terminal.";
+    return;
+  }
+  response.value = new URLSearchParams({code: code[0], state: state[0]}).toString();
+  document.getElementById("handoff").hidden = false;
+  message.textContent = "Copy the response into the waiting setup terminal, then close this page.";
+})();
+</script>
+</body>
+</html>
